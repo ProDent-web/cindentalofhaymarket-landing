@@ -65,6 +65,8 @@ gtag('js', new Date());
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   #book{scroll-margin-top:88px}
+  #appointment{scroll-margin-top:120px}
+  #reviews,#doctors,#location,#faq,#services{scroll-margin-top:60px}
   body{
     font-family:'Montserrat',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     font-size:16.5px;line-height:1.65;color:var(--body);background:#fff;
@@ -404,7 +406,7 @@ gtag('js', new Date());
            (e.g. "$X New Patient Exam, X-Rays & Cleaning"), uncomment this badge.
       <p class="eyebrow" style="margin-bottom:10px">$XX New Patient Exam, X-Rays &amp; Cleaning</p>
       -->
-      <h2>Request an Emergency Visit</h2>
+      <h2 id="appointment">Request an Emergency Visit</h2>
       <p class="form-sub">In pain right now? Calling is fastest. Or fill this out and our team will call you back.</p>
       <form id="lead-form" novalidate>
         <div class="field">
@@ -605,7 +607,7 @@ gtag('js', new Date());
 </section>
 
 <!-- ======================= SERVICES ======================= -->
-<section class="section section-soft">
+<section class="section section-soft" id="services">
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">Treatment Under One Roof</span>
@@ -662,7 +664,7 @@ gtag('js', new Date());
 </section>
 
 <!-- ======================= MEET THE DENTISTS ======================= -->
-<section class="section doctor">
+<section class="section doctor" id="doctors">
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">Meet Your Dentists</span>
@@ -716,7 +718,7 @@ gtag('js', new Date());
 </section>
 
 <!-- ======================= TESTIMONIALS ======================= -->
-<section class="section section-soft">
+<section class="section section-soft" id="reviews">
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">Patient Reviews</span>
@@ -787,7 +789,7 @@ gtag('js', new Date());
 </section>
 
 <!-- ======================= VISIT US ======================= -->
-<section class="section">
+<section class="section" id="location">
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">Easy to Find in Trading Square</span>
@@ -847,7 +849,7 @@ gtag('js', new Date());
 </section>
 
 <!-- ======================= FAQ ======================= -->
-<section class="section section-soft">
+<section class="section section-soft" id="faq">
   <div class="container">
     <div class="section-head reveal">
       <span class="eyebrow">Questions? We've Got Answers</span>
