@@ -407,7 +407,7 @@ gtag('js', new Date());
       -->
       <h2 id="appointment">Request Your Appointment</h2>
       <p class="form-sub">Fill this out and our team will call you back to confirm a time.</p>
-      <form id="lead-form" novalidate>
+      <form id="lead-form" novalidate data-cr-no-capture>
         <div class="field">
           <label for="lf-name">Full Name</label>
           <input type="text" id="lf-name" name="name" autocomplete="name" required placeholder="Jane Smith">
@@ -913,19 +913,6 @@ gtag('js', new Date());
 </div>
 
 <script>
-/* ============================================================
-   CONFIG — EDIT THESE VALUES BEFORE LAUNCH
-   ============================================================ */
-var CONFIG = {
-  // Lead form endpoint (FormSubmit). Emails each submission to
-  // marketing@prodentadvisors.com.
-  // NOTE: the first-ever submission triggers a one-time activation email
-  // to marketing@prodentadvisors.com — click the link in it once.
-  FORM_ENDPOINT: "https://formsubmit.co/ajax/marketing@prodentadvisors.com",
-
-  // Office email that gets a copy (CC) of every lead. Empty = no CC.
-  OFFICE_EMAIL: ""
-};
 /* No Google Ads conversion events are fired from this page on purpose:
    conversions are imported into Google Ads from CallRail, so page events
    would double count them. */
@@ -944,11 +931,30 @@ var CONFIG = {
 /* Footer year */
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* Lead form handling */
+/* Lead form handling.
+   The form is sent to CallRail (form capture). CallRail records the lead
+   and sends the email notifications; nothing is posted anywhere else.
+   The form carries data-cr-no-capture so CallRail does not record
+   half-filled attempts by itself. It is handed to CallRail here, once,
+   only after it passes the checks below. */
 (function(){
   var form = document.getElementById('lead-form');
   var msg = document.getElementById('lf-msg');
   var btn = document.getElementById('lf-submit');
+
+  // CallRail's script loads after the page; wait up to ~4 seconds for it.
+  function sendToCallRail(done){
+    var tries = 0;
+    (function attempt(){
+      if(window.CallTrk && typeof window.CallTrk.captureForm === 'function'){
+        try{ window.CallTrk.captureForm(form); done(true); }
+        catch(err){ done(false); }
+        return;
+      }
+      if(++tries > 16){ done(false); return; }
+      setTimeout(attempt, 250);
+    })();
+  }
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
@@ -970,51 +976,20 @@ document.getElementById('year').textContent = new Date().getFullYear();
       return;
     }
 
-    var data = {
-      name: name,
-      phone: phone,
-      service: document.getElementById('lf-service').value,
-      preferred_time: document.getElementById('lf-time').value,
-      landing_page: window.location.href,
-      _subject: 'New Google Ads Lead — ' + name,
-      _template: 'table',
-      _captcha: 'false'
-    };
-    if(CONFIG.OFFICE_EMAIL){ data._cc = CONFIG.OFFICE_EMAIL; }
-
-    if(CONFIG.FORM_ENDPOINT){
-      btn.disabled = true;
-      btn.textContent = 'Sending…';
-      fetch(CONFIG.FORM_ENDPOINT, {
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body: JSON.stringify(data)
-      }).then(function(res){
-        if(!res.ok) throw new Error('Request failed');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    sendToCallRail(function(ok){
+      if(ok){
         form.reset();
         msg.textContent = "Thank you! We received your request and will call you back to confirm a time.";
         msg.className = 'form-msg success';
-      }).catch(function(){
+      } else {
         msg.innerHTML = 'Something went wrong. Please call us at <a href="tel:+15718320270">(571) 832-0270</a>.';
         msg.className = 'form-msg error';
-      }).finally(function(){
-        btn.disabled = false;
-        btn.textContent = 'Request My Appointment';
-      });
-    } else {
-      // Dev-only email fallback (no FORM_ENDPOINT configured): opens the
-      // visitor's mail app.
-      var body = 'New appointment request from the Google Ads landing page:%0D%0A%0D%0A'
-        + 'Name: ' + encodeURIComponent(data.name) + '%0D%0A'
-        + 'Phone: ' + encodeURIComponent(data.phone) + '%0D%0A'
-        + 'Service: ' + encodeURIComponent(data.service) + '%0D%0A'
-        + 'Preferred time: ' + encodeURIComponent(data.preferred_time);
-      window.location.href = 'mailto:marketing@prodentadvisors.com?'
-        + (CONFIG.OFFICE_EMAIL ? 'cc=' + encodeURIComponent(CONFIG.OFFICE_EMAIL) + '&' : '')
-        + 'subject=' + encodeURIComponent('Google Ads Lead — ' + data.name) + '&body=' + body;
-      msg.innerHTML = 'If your email app opened, press send to finish your request. If nothing opened, please call us at <a href="tel:+15718320270">(571) 832-0270</a> — we\'d love to help.';
-      msg.className = 'form-msg warn';
-    }
+      }
+      btn.disabled = false;
+      btn.textContent = 'Request My Appointment';
+    });
   });
 })();
 
